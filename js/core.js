@@ -18,16 +18,18 @@ export const getBin = u => step(fetch(u).then(r => { if (!r.ok) throw new Error(
 const loader = new THREE.TextureLoader();
 // الموبايل: خامات بنص المقاس عشان ذاكرة الكارت
 export const MOB = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900;
-const half = t => { const i = t.image; if (!MOB || i.width < 1024 || i.width > 3000) return t; const c = document.createElement('canvas'); c.width = i.width >> 1; c.height = i.height >> 1; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; return t; };
+// نت بطيء أو توفير باقة. الموبايل والنت البطيء بيحمّلوا خامات بنص المقاس، وده أقل في التحميل وفي ذاكرة الكارت
+const nc = navigator.connection; export const SLOWNET = !!(nc && (nc.saveData || /2g|3g/.test(nc.effectiveType || '')));
+const DIR = MOB || SLOWNET ? 'tex/s/' : 'tex/';
 export const ANISO = { value: 8 };
 export function tex(name, srgb = true, rep = 1) {
-  const t = loader.load('tex/' + name + '.jpg', half, undefined, () => console.warn('texture', name));
+  const t = loader.load(DIR + name + '.jpg', undefined, undefined, () => console.warn('texture', name));
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = ANISO.value;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-export const loadTex = (name, srgb = true) => step(new Promise((ok, no) => loader.load('tex/' + name + '.jpg', t => {
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO.value; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(half(t));
+export const loadTex = (name, srgb = true) => step(new Promise((ok, no) => loader.load(DIR + name + '.jpg', t => {
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO.value; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t);
 }, undefined, no)));
 
 export function canvasTex(w, h, draw, srgb = true) {

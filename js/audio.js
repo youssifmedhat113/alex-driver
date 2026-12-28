@@ -1,5 +1,5 @@
 // الصوت: تسجيلات حقيقية (CC0) متركبة طبقات، والمتولد بالكود هو الهوا وصوت الأزرار بس
-import { KIND, store } from './career.js';
+import { KIND, store } from './career.js'; import { SLOWNET } from './core.js';
 let A = null, master, vbus, amb, cab, say, music, wind, tyre, noiseBuf, FX = {}, L = {}, up = 0, inCab = true, duck = 0, muted = false;
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer, get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }), raw = get('sfx/fx.json').catch(() => null);
 // مستوى كل طبقة من الإعدادات، والأساسي 100
@@ -62,7 +62,7 @@ let VO = null, cur = null, tk = 0; const vbuf = new Map(), pk = [];
 const pack = n => pk[n] ??= fetch(`snd/v${n}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { pk[n] = null; return null; });
 // نفس الجملة ممكن تتقال من راكب تاني من نفس النوع، فناخد أقرب تسجيل
 const ALT = { m: ['m', 'y', 'o', 'd'], y: ['y', 'm', 'o', 'd'], o: ['o', 'm', 'y', 'd'], f: ['f'], d: ['d', 'm', 'y'] }, rec = (t, g) => { if (VO) for (const q of ALT[g] || []) { const r = VO.k[q + '|' + t]; if (r) return r; } return null; };
-fetch('snd/voices.json').then(r => r.ok ? r.json() : null).then(async j => { VO = j; if (j) for (let i = 0; i < j.n; i++) await pack(i); }).catch(() => { });
+fetch('snd/voices.json').then(r => r.ok ? r.json() : null).then(async j => { VO = j; if (j && !SLOWNET) for (let i = 0; i < j.n; i++) await pack(i); }).catch(() => { });
 export const hush = () => { tk++; duck = 0; try { cur?.stop(); } catch { } cur = null; };
 export function speak(txt, g, n, dur) {
   const f = rec(txt, g); if (f && A) {
